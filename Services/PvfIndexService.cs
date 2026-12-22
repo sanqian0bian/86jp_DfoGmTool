@@ -24,6 +24,7 @@ namespace DfoGmTool.Services
         private volatile Dictionary<int, string> _itemKinds;
         private volatile Dictionary<int, int> _itemRarities;
         private volatile Dictionary<int, ItemExpirationDefinition> _itemExpirations;
+        private volatile Dictionary<int, PackageContentEntry[]> _itemContents;
         private volatile Dictionary<int, QuestMeta> _questMeta;
         private volatile Dictionary<string, string> _regionNames;
         private volatile Dictionary<int, string> _dungeonRegion;
@@ -84,6 +85,7 @@ namespace DfoGmTool.Services
             var itemNames = new Dictionary<int, string>();
             var searchList = new List<ItemEntry>();
             var validItemIds = new HashSet<int>();
+            var rawContents = new System.Collections.Concurrent.ConcurrentDictionary<int, PackageContentEntry[]>();
 
             using (var archive = PvfArchive.Open(_pvfPath))
             {
@@ -94,9 +96,29 @@ namespace DfoGmTool.Services
                 _mapDungeon = BuildMapDungeonMap(archive);
                 _dungeonPermissionIds = BuildDungeonPermissionIds(archive);
                 _openHubKeys = BuildOpenHubKeys(archive);
-                BuildKind(archive, "equipment/equipment.lst", "equipment", itemNames, searchList, validItemIds);
-                BuildKind(archive, "stackable/stackable.lst", "stackable", itemNames, searchList, validItemIds);
+                BuildKind(archive, "equipment/equipment.lst", "equipment", itemNames, searchList, validItemIds, rawContents);
+                BuildKind(archive, "stackable/stackable.lst", "stackable", itemNames, searchList, validItemIds, rawContents);
                 _questMeta = BuildQuestMeta(archive);
+            }
+
+            // 礼包/礼盒内容物名称依赖完整物品名表, 等两类物品都解析完再回填
+            var itemContents = new Dictionary<int, PackageContentEntry[]>(rawContents.Count);
+            foreach (var pair in rawContents)
+            {
+                var resolved = new PackageContentEntry[pair.Value.Length];
+                for (var i = 0; i < resolved.Length; i++)
+                {
+                    var raw = pair.Value[i];
+                    string contentName;
+                    itemNames.TryGetValue(raw.ItemId, out contentName);
+                    resolved[i] = new PackageContentEntry
+                    {
+                        ItemId = raw.ItemId,
+                        Count = raw.Count,
+                        Name = contentName,
+                    };
+                }
+                itemContents[pair.Key] = resolved;
             }
 
             searchList.Sort((a, b) => a.Id.CompareTo(b.Id));
@@ -122,6 +144,7 @@ namespace DfoGmTool.Services
             _itemKinds = itemKinds;
             _itemRarities = itemRarities;
             _itemExpirations = itemExpirations;
+            _itemContents = itemContents;
             _validItemIds = validItemIds;
             _itemNames = itemNames;
             var failures = _parseFailures;

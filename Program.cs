@@ -19,6 +19,16 @@ namespace DfoGmTool
                 Environment.Exit(SelfTests.QuestItemsSelfTest.Run(args));
                 return;
             }
+            if (Array.IndexOf(args, "--selftest-gifts") >= 0)
+            {
+                Environment.Exit(SelfTests.GiftSelfTest.Run(args));
+                return;
+            }
+            if (Array.IndexOf(args, "--selftest-flower-shop") >= 0)
+            {
+                Environment.Exit(SelfTests.FlowerShopSelfTest.Run(args));
+                return;
+            }
             if (Array.IndexOf(args, "--selftest-character-progression") >= 0)
             {
                 Environment.Exit(SelfTests.CharacterProgressionSelfTest.Run(args));
@@ -42,7 +52,7 @@ namespace DfoGmTool
             }
             if (Array.IndexOf(args, "--selftest-character-mutations") >= 0)
             {
-                Environment.Exit(SelfTests.CharacterMutationSelfTest.Run());
+                Environment.Exit(SelfTests.CharacterMutationSelfTest.Run(args));
                 return;
             }
             if (Array.IndexOf(args, "--selftest-inventory-maintenance") >= 0)
@@ -258,6 +268,23 @@ namespace DfoGmTool
             app.MapPost("/api/characters/{id:int}/profession-ability", (int id, ProfessionAbilityRequest body) =>
                 WithRuntime((gm, _) => gm.SetProfessionAbility(id, body)));
             app.MapGet("/api/characters/{id:int}", (int id) => WithRuntime((gm, _) => gm.GetCharacter(id)));
+            app.MapGet("/api/characters/{id:int}/gifts", (int id) =>
+                WithRuntime((gm, _) => gm.GetGifts(id)));
+            app.MapPost("/api/characters/{id:int}/gifts/purchase", (int id, GiftPurchaseRequest body) =>
+                WithRuntime((gm, _) => gm.PurchaseGift(
+                    id,
+                    body?.FamilyKey,
+                    body?.Tier ?? 0,
+                    body?.RequestId,
+                    body?.UseCoupon ?? false,
+                    body?.CouponItemId)));
+            app.MapPost("/api/characters/{id:int}/gifts/reset", (int id, GiftResetRequest body) =>
+                WithRuntime((gm, _) => gm.ResetGifts(id, body?.FamilyKey)));
+            app.MapGet("/api/characters/{id:int}/flower-shop", (int id) =>
+                WithRuntime((gm, _) => gm.GetFlowerShop(id)));
+            app.MapPost("/api/characters/{id:int}/flower-shop/purchase", (int id, FlowerShopPurchaseRequest body) =>
+                WithRuntime((gm, _) => gm.PurchaseFlowerShopItem(
+                    id, body?.ItemId ?? 0, body?.Count ?? 0, body?.RequestId)));
             app.MapGet("/api/characters/{id:int}/items", (int id) => WithRuntime((gm, pvfIndex) => gm.ListItems(id, pvfIndex)));
             app.MapPost("/api/characters/{id:int}/mailbox/clear", (int id) =>
                 WithRuntime((gm, _) => gm.ClearCharacterMailbox(id)));
@@ -449,6 +476,27 @@ namespace DfoGmTool
     {
         public int Amount { get; set; }
         public string Type { get; set; }
+    }
+
+    public sealed class GiftPurchaseRequest
+    {
+        public string FamilyKey { get; set; }
+        public int Tier { get; set; }
+        public string RequestId { get; set; }
+        public bool? UseCoupon { get; set; }
+        public int? CouponItemId { get; set; }
+    }
+
+    public sealed class GiftResetRequest
+    {
+        public string FamilyKey { get; set; }
+    }
+
+    public sealed class FlowerShopPurchaseRequest
+    {
+        public int ItemId { get; set; }
+        public int Count { get; set; }
+        public string RequestId { get; set; }
     }
 
     public sealed class CurrencyRequest

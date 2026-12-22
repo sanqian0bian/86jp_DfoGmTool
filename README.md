@@ -14,6 +14,17 @@
 | GitHub | <https://github.com/Liuxiny/86jp_DfoGmTool> |
 | 上游原版 | <https://codeberg.org/rewio/DfoGmTool> |
 
+### 此 fork 新增功能（相对上游 v260910）
+
+- **2016 礼包中心**：覆盖 9 个 2016 礼包系列，按角色职业自动匹配，使用账号点券购买；礼包本体与账号累计的多买多送奖励通过系统邮件发放，支持购买/累计记录、累计次数重置、`requestId` 幂等和失败事务回滚。
+- **礼包优惠券**：读取角色主背包内的礼包优惠券，购买时按 10% 折扣结算并在同一事务中扣除 1 张；请求被拒绝或失败不扣券，订单记录保留原价、优惠金额、实付价格和券信息。
+- **2016 国庆花篮商店**：整合官方 `oneadayitemshop.shp` 的 29 种兑换商品，扣除角色主背包内的“国庆节庆典邀请函”后通过系统邮件发放；支持 1–99 数量、`requestId` 幂等和失败回滚。
+- **角色在线状态检测**：读取 DfoServer `server.log` 的会话登记事件判断角色是否在线；角色在线或状态未知时禁止礼包购买和花篮兑换，避免在线角色用内存旧背包覆盖数据库中的扣券或扣邀请函结果；前端自动轮询状态，下线后恢复可操作。
+- **界面与远程访问**：界面标题改为「DNF 控制台」；`allow_remote_access=true` 时 `remote_password` 可留空以关闭登录校验，密码不再强制至少 8 个字符。
+- **底层支持**：PVF 索引新增礼包/礼盒内容物解析；`NewInventoryStore` 新增事务内按模板统计与扣除物品；新增礼包中心和花篮商店自测。
+
+> 礼包订单与花篮订单分别使用工具自建的 `gm_gift_*`、`gm_flower_orders` 表，不修改服务端原有表结构。DfoServer 端无需任何改动。
+
 ---
 
 ## 界面预览
@@ -453,11 +464,11 @@ dotnet publish DfoGmTool.csproj -c Release -r linux-x64 --self-contained true -o
 
 ```ini
 # false = 仅监听 localhost，不需要登录，页面可选择数据源
-# true  = 监听 0.0.0.0，强制密码登录，数据源由 config.ini 锁定
+# true  = 监听 0.0.0.0，remote_password 非空时启用密码登录，数据源由 config.ini 锁定
 allow_remote_access=false
 listen_port=5050
 
-# 仅 allow_remote_access=true 时必填，至少 8 字符
+# 仅 allow_remote_access=true 时生效，留空表示无需登录，密码长度不限
 remote_password=
 
 # 远程模式必须填写的绝对路径
@@ -478,7 +489,12 @@ DfoGmTool.exe --selftest-character-mutations
 DfoGmTool.exe --selftest-inventory-maintenance
 DfoGmTool.exe --selftest-inventory-a21
 DfoGmTool.exe --selftest-a12-to-a21-migration
+DfoGmTool.exe --selftest-quest-items --pvf-path <Script.pvf 路径>
+DfoGmTool.exe --selftest-gifts --pvf-path <Script.pvf 路径>
+DfoGmTool.exe --selftest-flower-shop --pvf-path <Script.pvf 路径>
 ```
+
+礼包、花篮商店和任务提交道具自测需要传入 `--pvf-path` 指向服务端的 `Script.pvf`，会在临时目录创建测试数据库，不修改真实 `inventory.db`。
 
 ---
 

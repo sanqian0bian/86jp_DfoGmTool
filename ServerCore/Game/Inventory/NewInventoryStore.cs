@@ -299,11 +299,55 @@ WHERE character_id=@owner AND list_type=@list AND slot_index=@slot LIMIT 1;";
         {
             slot = -1;
             remaining = 0;
-            if (count <= 0)
-                return false;
             using var connection = OpenConnection();
             using var transaction = connection.BeginTransaction();
+            if (!TryRemoveByTemplateId(connection, transaction, characterId, accountId, itemTemplateId, count, out slot, out remaining))
+                return false;
+            transaction.Commit();
+            return true;
+        }
+
+        public int CountByTemplateId(int characterId, int accountId, int itemTemplateId, InventoryListType? listType = null)
+        {
+            using var connection = OpenConnection();
+            return CountByTemplateId(connection, null, characterId, itemTemplateId, listType);
+        }
+
+        public int CountByTemplateId(
+            SqliteConnection connection,
+            SqliteTransaction transaction,
+            int characterId,
+            int itemTemplateId,
+            InventoryListType? listType = null)
+        {
+            var total = 0;
+            foreach (var row in LoadCharacterRowsByTemplate(connection, transaction, characterId, itemTemplateId))
+            {
+                if (listType.HasValue && row.ListType != listType.Value)
+                    continue;
+                total += IsStackableKind(row.Core.ItemKind) ? Math.Max(0, row.Core.Count) : 1;
+            }
+            return total;
+        }
+
+        public bool TryRemoveByTemplateId(
+            SqliteConnection connection,
+            SqliteTransaction transaction,
+            int characterId,
+            int accountId,
+            int itemTemplateId,
+            int count,
+            out short slot,
+            out int remaining,
+            InventoryListType? listType = null)
+        {
+            slot = -1;
+            remaining = 0;
+            if (count <= 0)
+                return false;
             var candidates = LoadCharacterRowsByTemplate(connection, transaction, characterId, itemTemplateId);
+            if (listType.HasValue)
+                candidates = candidates.Where(x => x.ListType == listType.Value).ToList();
             var available = candidates.Sum(x => IsStackableKind(x.Core.ItemKind) ? Math.Max(0, x.Core.Count) : 1);
             if (available < count)
                 return false;
@@ -330,7 +374,6 @@ WHERE character_id=@owner AND list_type=@list AND slot_index=@slot LIMIT 1;";
                     WriteAudit(connection, transaction, "gm_remove_template", characterId, accountId, record.ListType, record.SlotIndex, before, null, record.ItemUid);
                 }
             }
-            transaction.Commit();
             return true;
         }
 

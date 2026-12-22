@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -32,6 +33,13 @@ namespace DfoGmTool.Services
             public bool RequiresManualGrantType;
             public bool RequiresConfiguration;
             public bool SupportsQuality;
+        }
+
+        public sealed class PackageContentEntry
+        {
+            public int ItemId;
+            public int Count;
+            public string Name;
         }
 
         public readonly struct ItemExpirationDefinition
@@ -121,6 +129,15 @@ namespace DfoGmTool.Services
                 return null;
             string kind;
             return kinds.TryGetValue(itemId, out kind) ? kind : null;
+        }
+
+        // 礼包/礼盒(usable cera package / booster / random box / booster selection)内包含的物品
+        public IReadOnlyList<PackageContentEntry> ResolvePackageContents(int itemId)
+        {
+            var contents = _itemContents;
+            if (contents == null || !contents.TryGetValue(itemId, out var entries))
+                return null;
+            return entries;
         }
 
         // 品级(0-6), 索引未就绪或未知物品返回 -1(前端按 -1 不着色)
@@ -430,9 +447,38 @@ namespace DfoGmTool.Services
                 false);
         }
 
+        private static PackageContentEntry[] ExtractPackageContents(StackableItemFile model)
+        {
+            List<BoosterRewardEntry> source = null;
+            if (model.PackageRewards != null && model.PackageRewards.Count > 0)
+                source = model.PackageRewards;
+            else if (model.BoosterRewards != null && model.BoosterRewards.Count > 0)
+                source = model.BoosterRewards;
+            else if (model.RandomBoxRewards != null && model.RandomBoxRewards.Count > 0)
+                source = model.RandomBoxRewards;
+            else if (model.BoosterSelectionRewards != null && model.BoosterSelectionRewards.Count > 0)
+                source = model.BoosterSelectionRewards;
+            if (source == null)
+                return null;
+
+            var list = new List<PackageContentEntry>(source.Count);
+            var seen = new HashSet<long>();
+            foreach (var reward in source)
+            {
+                if (reward == null || reward.ItemId <= 0)
+                    continue;
+                var count = reward.Count > 0 ? reward.Count : 1;
+                if (!seen.Add(((long)reward.ItemId << 32) | (uint)count))
+                    continue;
+                list.Add(new PackageContentEntry { ItemId = reward.ItemId, Count = count });
+            }
+            return list.Count > 0 ? list.ToArray() : null;
+        }
+
         private void BuildKind(PvfArchive archive, string lstPath, string kind,
             Dictionary<int, string> names, List<ItemEntry> searchList,
-            HashSet<int> validItemIds)
+            HashSet<int> validItemIds,
+            ConcurrentDictionary<int, PackageContentEntry[]> packageContents = null)
         {
             if (lstPath == null)
                 return;
@@ -528,6 +574,9 @@ namespace DfoGmTool.Services
                         var model = StackableItemFile.Parse(text);
                         if (string.IsNullOrEmpty(model.Name))
                             return;
+                        var contents = ExtractPackageContents(model);
+                        if (contents != null && packageContents != null)
+                            packageContents[entries[i].Key] = contents;
                         var expiration = ResolveStackableExpiration(model);
                         var requiresManual = ItemMetadataResolver.RequiresManualGrantType(new ItemMetadata
                         {

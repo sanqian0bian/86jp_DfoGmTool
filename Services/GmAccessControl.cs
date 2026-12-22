@@ -21,7 +21,7 @@ namespace DfoGmTool.Services
             if (config == null)
                 throw new ArgumentNullException(nameof(config));
 
-            _requiresAuthentication = config.AllowRemoteAccess;
+            _requiresAuthentication = config.AllowRemoteAccess && !string.IsNullOrEmpty(config.RemotePassword);
             _passwordHash = _requiresAuthentication
                 ? SHA256.HashData(Encoding.UTF8.GetBytes(config.RemotePassword))
                 : Array.Empty<byte>();

@@ -19,6 +19,25 @@ document.querySelectorAll('.tab[data-tab]').forEach((tab) => {
   };
 });
 
+document.querySelectorAll('.tab[data-tab="gifts"]').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    if (currentChar) loadGifts();
+  });
+});
+
+document.querySelectorAll('.tab[data-tab="flower-shop"]').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    if (currentChar) loadFlowerShop();
+  });
+});
+
+const btnRefreshGifts = $('#btn-refresh-gifts');
+if (btnRefreshGifts) btnRefreshGifts.onclick = () => loadGifts();
+const btnResetAllGifts = $('#btn-reset-all-gifts');
+if (btnResetAllGifts) btnResetAllGifts.onclick = () => resetGiftFamily(null);
+const btnRefreshFlowerShop = $('#btn-refresh-flower-shop');
+if (btnRefreshFlowerShop) btnRefreshFlowerShop.onclick = () => loadFlowerShop();
+
 $('#btn-refresh-chars').onclick = loadAccounts;
 $('#account-select').onchange = onAccountChanged;
 $('#account-search').addEventListener('input', () => {

@@ -10,7 +10,6 @@ namespace DfoGmTool
     {
         private const string ConfigFileName = "config.ini";
         private const int DefaultListenPort = 5050;
-        private const int MinimumRemotePasswordLength = 8;
         private static readonly HashSet<string> SupportedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "allow_remote_access",
@@ -110,14 +109,6 @@ namespace DfoGmTool
         private List<string> ValidateRemoteSettings()
         {
             var errors = new List<string>();
-            if (!_invalidKeys.Contains("remote_password"))
-            {
-                if (string.IsNullOrWhiteSpace(RemotePassword))
-                    errors.Add("远程访问已启用，必须填写 remote_password。");
-                else if (RemotePassword.Length < MinimumRemotePasswordLength)
-                    errors.Add("remote_password 至少需要 " + MinimumRemotePasswordLength + " 个字符。");
-            }
-
             ValidatePathSetting("database_path", DatabasePath, _invalidKeys.Contains("database_path"), errors);
             ValidatePathSetting("pvf_path", PvfPath, _invalidKeys.Contains("pvf_path"), errors);
             return errors;

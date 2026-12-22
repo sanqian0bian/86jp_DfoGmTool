@@ -541,11 +541,6 @@ VALUES ('account', @aid, @cid, @aid, 'gm_grant',
                 messageCount = grant.MessageCount,
                 attachmentCount = grant.AttachmentCount,
                 replayed = grant.Replayed,
-                // The live server reloads mailbox rows whenever the mailbox is
-                // opened. This out-of-process GM tool cannot push the online
-                // 0x0063 alarm or refresh an already-open mailbox, so reopening
-                // the mailbox is sufficient; character re-selection is not.
-                notification = "mailbox_reopen_required",
                 requiresReselect = false,
                 deliveryHint = "在线角色请打开邮箱；如果邮箱已经打开，请关闭后重新打开，无需重新选择角色。",
             };

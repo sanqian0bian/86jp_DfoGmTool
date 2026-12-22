@@ -453,6 +453,8 @@ async function selectCharacter(id, li) {
     loadGrowOptions();
     loadItems();
     loadQuests();
+    loadGifts();
+    loadFlowerShop();
     loadAllVisibleQuests();
     loadMainQuests();
     loadAchieveQuests();

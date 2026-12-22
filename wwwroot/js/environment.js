@@ -99,7 +99,6 @@ function resetRuntimeWorkspace() {
   $('#search-results tbody').innerHTML = '';
   $('#give-total').textContent = '';
   $('#workspace').classList.add('hidden');
-  $('#runtime-notice').classList.add('hidden');
 }
 
 function stopRuntimeWorkspace() {
@@ -112,7 +111,6 @@ function stopRuntimeWorkspace() {
 function startRuntimeWorkspace() {
   const epoch = runtimeSourceEpoch;
   $('#workspace').classList.remove('hidden');
-  $('#runtime-notice').classList.remove('hidden');
   hideRuntimeSourcePanel();
   loadGiveCategories(epoch).catch((e) => toast(e.message, true));
   loadAccounts(epoch).catch((e) => toast(e.message, true));

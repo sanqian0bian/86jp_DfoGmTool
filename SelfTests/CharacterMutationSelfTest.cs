@@ -23,7 +23,7 @@ namespace DfoGmTool.SelfTests
         private const int CharacterId = 926014;
         private static int _failures;
 
-        internal static int Run()
+        internal static int Run(string[] args)
         {
             _failures = 0;
             Console.WriteLine("=== CHARACTER_MUTATIONS selftest ===");
@@ -32,8 +32,11 @@ namespace DfoGmTool.SelfTests
             try
             {
                 var schema = Path.Combine(AppContext.BaseDirectory, "ServerCore", "Sqlite", "item_schema.sql");
-                var pvf = ResolveLatestServerPvf();
-                if (pvf == null)
+                var pvfArgIndex = Array.IndexOf(args, "--pvf-path");
+                var pvf = pvfArgIndex >= 0 && pvfArgIndex + 1 < args.Length
+                    ? args[pvfArgIndex + 1]
+                    : ResolveLatestServerPvf();
+                if (string.IsNullOrWhiteSpace(pvf) || !File.Exists(pvf))
                 {
                     Check("latest server PVF exists", false);
                     return 1;
@@ -621,7 +624,10 @@ WHERE character_id=926014 AND event_id='{eventId:N}' AND event_kind='gm-selftest
                 && LoadInt(dbPath, $"SELECT COUNT(*) FROM character_quest_completions WHERE character_id={CharacterId} AND quest_id=30000") == 0);
         }
 
-        private static void CheckPetGrantPersistence(GmService gm, PvfIndexService pvfIndex, string dbPath)
+        private static void CheckPetGrantPersistence(
+            GmService gm,
+            PvfIndexService pvfIndex,
+            string dbPath)
         {
             var petArtifacts = pvfIndex.AllItems.Where(item =>
                 string.Equals(item.TypeTag, "artifact red", StringComparison.OrdinalIgnoreCase)
@@ -642,9 +648,8 @@ WHERE character_id=926014 AND event_id='{eventId:N}' AND event_kind='gm-selftest
                 pvfIndex,
                 "pet-quality-926014");
             Check("quality pet equipment mail grant succeeds", IsSuccess(qualityGrant));
-            Check("mail grant tells online players to reopen mailbox without reselecting",
-                GetStringProperty(qualityGrant, "notification") == "mailbox_reopen_required"
-                && !GetBoolProperty(qualityGrant, "requiresReselect")
+            Check("mail grant tells online players to reopen without reselecting",
+                !GetBoolProperty(qualityGrant, "requiresReselect")
                 && GetStringProperty(qualityGrant, "deliveryHint").Contains("无需重新选择角色", StringComparison.Ordinal));
             Check("quality pet equipment grant does not write inventory",
                 CountCoreItem(dbPath, CharacterId, qualityArtifact.Id) == 0);

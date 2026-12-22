@@ -1440,7 +1440,8 @@ button,
   }
 
   .runtime-source-panel,
-  .login-panel {
+  .login-panel,
+  .gift-coupon-modal {
     padding-top: 64px;
   }
 
@@ -1496,6 +1497,594 @@ button,
     align-items: flex-start;
     flex-wrap: wrap;
   }
+}
+
+/* ---- 礼包 ---- */
+.gift-toolbar {
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+
+.gift-intro-text {
+  flex: 1 1 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.gift-intro-text .hint {
+  line-height: 1.5;
+}
+
+.gift-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.gift-cera {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.gift-cera b {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.gift-card {
+  margin-bottom: 12px;
+}
+
+.gift-card.unavailable {
+  opacity: .78;
+}
+
+.gift-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.gift-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gift-category {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.gift-price {
+  color: var(--notice-text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gift-count {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.gift-count b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.gift-note {
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.gift-unavailable {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px dashed var(--border);
+  background: var(--surface-raised);
+}
+
+.gift-variants-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.gift-label {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.gift-variants {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gift-variant {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.gift-variant:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.gift-variant.active {
+  border-color: var(--accent);
+  background: var(--surface-selected);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.gift-item-line {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.gift-contents,
+.gift-multibuy-rules {
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.gift-contents > summary,
+.gift-multibuy-rules > summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.gift-contents-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.gift-content-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.gift-contents-empty {
+  margin-top: 6px;
+}
+
+.gift-multibuy {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--surface-raised);
+}
+
+.gift-multibuy-head {
+  margin-bottom: 6px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gift-multibuy-next {
+  margin-bottom: 6px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.gift-rule-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.gift-rule {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: 12px;
+}
+
+.gift-rule-tier {
+  min-width: 66px;
+  color: var(--notice-text);
+}
+
+.gift-rule-name {
+  color: var(--text);
+}
+
+.gift-rule-contents {
+  flex: 1 1 100%;
+}
+
+.gift-rule-contents > summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.gift-actions {
+  align-items: center;
+  margin: 10px 0 0;
+}
+
+.gift-buy {
+  padding: 7px 16px;
+}
+
+.gift-buy:disabled,
+.gift-variant:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.gift-coupon-summary {
+  padding: 10px 12px;
+}
+
+.gift-coupons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gift-coupon-summary-label {
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-right: 2px;
+}
+
+.gift-coupon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--success) 45%, var(--border));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--success) 10%, var(--surface-raised));
+  color: var(--text);
+  font-size: 12px;
+}
+
+.gift-coupon-chip b {
+  color: var(--success);
+}
+
+.gift-coupon-chip.unusable {
+  border-color: var(--border-subtle);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+}
+
+.gift-coupon-chip.unusable b {
+  color: var(--text-muted);
+}
+
+.gift-price-coupon {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--success) 16%, var(--surface-raised));
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.gift-coupon-hint {
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--success) 45%, var(--border));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--success) 10%, var(--surface-raised));
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gift-coupon-hint b {
+  color: var(--success);
+}
+
+.gift-included-coupons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gift-included-label {
+  color: var(--notice-text);
+  font-weight: 600;
+}
+
+.gift-included-coupon {
+  border-color: color-mix(in srgb, var(--notice-text) 50%, var(--border));
+  background: var(--notice-bg);
+  color: var(--notice-text);
+}
+
+.gift-included-coupons .hint {
+  flex: 1 1 240px;
+  font-size: 12px;
+}
+
+.gift-card.purchase-blocked {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
+
+.gift-coupon-modal {
+  position: fixed;
+  z-index: 25;
+  inset: 0;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: 72px 16px 16px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, .38);
+}
+
+.gift-coupon-dialog {
+  width: min(600px, 100%);
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px var(--shadow);
+}
+
+.gift-coupon-dialog h2 {
+  margin: 0 0 10px;
+  color: var(--title);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.gift-coupon-desc {
+  margin-bottom: 12px;
+  line-height: 1.55;
+}
+
+.gift-coupon-options {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.gift-coupon-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.gift-coupon-option:hover {
+  background: var(--surface-hover);
+}
+
+.gift-coupon-option input {
+  margin-top: 3px;
+  flex: none;
+}
+
+.gift-coupon-option.disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.gift-coupon-breakdown {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.gift-coupon-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---- 花篮商店 ---- */
+.flower-shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.flower-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.flower-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.flower-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+
+.flower-item.unaffordable {
+  opacity: .68;
+}
+
+.flower-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.flower-item-name {
+  line-height: 1.4;
+}
+
+.flower-item-id {
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.flower-item-note {
+  line-height: 1.45;
+}
+
+.flower-item-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.flower-price {
+  color: var(--text-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.flower-price b {
+  color: var(--notice-text);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.flower-buy-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.flower-qty {
+  width: 58px;
+  text-align: center;
+}
+
+.flower-buy {
+  padding: 5px 14px;
+}
+
+.flower-warning {
+  color: var(--danger);
+}
+
+.flower-offline-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.flower-online-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-raised);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.flower-online-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex: none;
+}
+
+.flower-online-status.online,
+.flower-online-status.unknown {
+  color: var(--danger);
+  border-color: var(--danger-bg);
+}
+
+.flower-online-status.online::before,
+.flower-online-status.unknown::before {
+  background: var(--danger);
+}
+
+.flower-online-status.offline {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+}
+
+.flower-online-status.offline::before {
+  background: var(--success);
+}
+
+.flower-buy:disabled,
+.flower-qty:disabled {
+  opacity: .55;
+  cursor: not-allowed;
 }
 
 @media (prefers-reduced-motion: reduce) {

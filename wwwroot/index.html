@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DFO GM 控制台</title>
+  <title>DNF 控制台</title>
   <script src="js/theme.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <h1>DFO GM 控制台</h1>
+    <h1>DNF 控制台</h1>
     <div class="header-actions">
       <span id="status" class="status">连接中…</span>
       <button id="btn-inventory-anomalies" class="mini danger hidden" type="button">异常物品清理</button>
@@ -39,11 +39,6 @@
       </div>
     </div>
   </header>
-
-  <div id="runtime-notice" class="notice hidden">
-    <span>GM 直接改库仅适用于离线角色。服务器运行中做的改动，在线角色需要<b>返回选角再进入</b>才会生效；未返回选角时整理、移动或退出保存可能覆盖本次修改。</span>
-    <span class="open-source-notice">本软件为免费开源软件&nbsp; 开源地址：<a href="https://github.com/Liuxiny/86jp_DfoGmTool" target="_blank" rel="noopener noreferrer">Liuxiny/86jp_DfoGmTool</a></span>
-  </div>
 
   <section id="login-panel" class="login-panel hidden" role="dialog" aria-modal="true" aria-labelledby="login-title">
     <form id="login-form" class="login-dialog">
@@ -229,6 +224,8 @@
         <button class="tab" data-tab="inventory">背包</button>
         <button class="tab" data-tab="character">角色属性</button>
         <button class="tab" data-tab="quests">任务</button>
+        <button class="tab" data-tab="gifts">礼包</button>
+        <button class="tab" data-tab="flower-shop">花篮商店</button>
       </nav>
 
       <div id="tab-give" class="tab-page">
@@ -602,8 +599,65 @@
           </table>
         </div>
       </div>
+
+      <div id="tab-gifts" class="tab-page hidden">
+        <div class="card gift-intro">
+          <div class="row gift-toolbar">
+            <div class="gift-intro-text">
+              <b>2016 系列礼包</b>
+              <span class="hint">使用账号点券购买，颜色按当前角色职业自动匹配（同礼包各颜色同价）；支付成功后礼包本体与多买多送奖励分别通过邮件发放到当前角色邮箱。多买多送按账号累计，可随时重置。购买前会自动读取角色主背包内的礼包优惠券，有可用券时会询问是否使用并按券面折扣结算（用券后从主背包扣除 1 张）；礼包内的赠券随整包发放，需在游戏内开启礼包后获得。</span>
+            </div>
+            <div class="gift-toolbar-actions">
+              <span id="gift-cera" class="gift-cera"></span>
+              <button id="btn-refresh-gifts" class="mini" type="button">刷新</button>
+              <button id="btn-reset-all-gifts" class="mini danger" type="button">重置本账号累计</button>
+            </div>
+          </div>
+          <div class="flower-offline-bar">
+            <span id="gift-online-status" class="flower-online-status unknown">正在检测角色在线状态…</span>
+            <span class="hint">自动读取服务端会话状态，角色在线或状态未知时禁止购买礼包，后端也会拒绝；返回选角界面离线后会自动恢复可购买。</span>
+          </div>
+        </div>
+        <div class="card gift-coupon-summary">
+          <div id="gift-coupons" class="gift-coupons"><span class="hint">正在读取角色主背包内的礼包优惠券…</span></div>
+        </div>
+        <div id="gift-list" class="gift-list"></div>
+      </div>
+
+      <div id="tab-flower-shop" class="tab-page hidden">
+        <div class="card gift-intro">
+          <div class="row gift-toolbar">
+            <div class="gift-intro-text">
+              <b>2016 国庆花篮商店</b>
+              <span class="hint">消耗当前角色背包内的「国庆节庆典邀请函」兑换道具。官方花篮每日轮换，本页不轮换，直接列出全部兑换项；价格与官方一致，兑换成功后商品通过系统邮件发放到当前角色邮箱。<b class="flower-warning">本站会自动检测角色是否在线</b>：检测到角色在线时禁止兑换，请先返回选角界面（角色离线）后再兑换；在线时服务端会用内存中的旧背包覆盖数据库，花篮会看起来没有扣除。</span>
+            </div>
+            <div class="gift-toolbar-actions">
+              <span id="flower-count" class="gift-cera"></span>
+              <button id="btn-refresh-flower-shop" class="mini" type="button">刷新</button>
+            </div>
+          </div>
+          <div class="flower-offline-bar">
+            <span id="flower-online-status" class="flower-online-status unknown">正在检测角色在线状态…</span>
+            <span class="hint">自动读取服务端会话状态，角色在线时按钮禁用、后端也会拒绝兑换；返回选角界面离线后会自动恢复可兑换。</span>
+          </div>
+        </div>
+        <div id="flower-shop-list" class="flower-shop-list"></div>
+      </div>
     </section>
   </main>
+
+  <div id="gift-coupon-modal" class="gift-coupon-modal hidden" role="dialog" aria-modal="true" aria-labelledby="gift-coupon-title">
+    <div class="gift-coupon-dialog">
+      <h2 id="gift-coupon-title">使用礼包优惠券</h2>
+      <div id="gift-coupon-desc" class="hint gift-coupon-desc"></div>
+      <div id="gift-coupon-options" class="gift-coupon-options"></div>
+      <div id="gift-coupon-breakdown" class="gift-coupon-breakdown"></div>
+      <div class="gift-coupon-actions">
+        <button id="btn-gift-coupon-cancel" type="button" class="mini">取消</button>
+        <button id="btn-gift-coupon-confirm" type="button" class="primary">确认购买</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast hidden"></div>
   <!-- 顺序即依赖: core 提供通用助手, bindings 必须最后(全部事件绑定与启动调用) -->
@@ -619,6 +673,8 @@
   <script src="js/inventory-anomalies.js"></script>
   <script src="js/character-sp-overrides.js"></script>
   <script src="js/quests.js"></script>
+  <script src="js/gifts.js"></script>
+  <script src="js/flower-shop.js"></script>
   <script src="js/bindings.js"></script>
 </body>
 </html>
